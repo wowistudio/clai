@@ -38,17 +38,44 @@ export class OpenAIProvider implements LLMProvider {
   async *generateNextCommand(
     binary: string,
     input: string,
-    history: StepHistory
+    history: StepHistory,
+    toolMemory?: string
+  ): AsyncGenerator<string> {
+    let systemPrompt = COMMAND_SYSTEM_PROMPT;
+    if (toolMemory) {
+      systemPrompt += `\nTool reference for ${binary}:\n${toolMemory}`;
+    }
+
+    const stream = await this.client.chat.completions.create({
+      model: "gpt-4o",
+      stream: true,
+      messages: [
+        { role: "system", content: systemPrompt },
+        {
+          role: "user",
+          content: `Binary: ${binary}\nTask: ${input}${formatHistory(history)}`,
+        },
+      ],
+    });
+
+    for await (const chunk of stream) {
+      const content = chunk.choices[0]?.delta?.content;
+      if (content) {
+        yield content;
+      }
+    }
+  }
+
+  async *complete(
+    systemPrompt: string,
+    userMessage: string
   ): AsyncGenerator<string> {
     const stream = await this.client.chat.completions.create({
       model: "gpt-4o",
       stream: true,
       messages: [
-        { role: "system", content: COMMAND_SYSTEM_PROMPT },
-        {
-          role: "user",
-          content: `Binary: ${binary}\nTask: ${input}${formatHistory(history)}`,
-        },
+        { role: "system", content: systemPrompt },
+        { role: "user", content: userMessage },
       ],
     });
 

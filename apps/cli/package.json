@@ -10,7 +10,8 @@
     "build": "tsc"
   },
   "dependencies": {
-    "@local/llm": "workspace:*"
+    "@local/llm": "workspace:*",
+    "@local/memory": "workspace:*"
   },
   "devDependencies": {
     "typescript": "^5",

@@ -4,6 +4,12 @@ export interface LLMProvider {
   generateNextCommand(
     binary: string,
     input: string,
-    history: StepHistory
+    history: StepHistory,
+    toolMemory?: string
+  ): AsyncGenerator<string>;
+
+  complete(
+    systemPrompt: string,
+    userMessage: string
   ): AsyncGenerator<string>;
 }

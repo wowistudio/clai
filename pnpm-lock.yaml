@@ -20,6 +20,9 @@ importers:
       '@local/llm':
         specifier: workspace:*
         version: link:../llm
+      '@local/memory':
+        specifier: workspace:*
+        version: link:../memory
     devDependencies:
       '@types/node':
         specifier: ^22
@@ -33,6 +36,19 @@ importers:
       openai:
         specifier: ^4
         version: 4.104.0
+    devDependencies:
+      '@types/node':
+        specifier: ^22
+        version: 22.19.11
+      typescript:
+        specifier: ^5
+        version: 5.9.3
+
+  apps/memory:
+    dependencies:
+      '@local/llm':
+        specifier: workspace:*
+        version: link:../llm
     devDependencies:
       '@types/node':
         specifier: ^22
